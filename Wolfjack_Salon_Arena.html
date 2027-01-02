@@ -4626,6 +4626,211 @@ html, body, body.mobile-play-lock {
   margin-top: 2px;
 }
 
+
+/* ==========================================================================
+   V15 CONSTANT-HEIGHT DRAFT ARENA & ZERO-RESIZE DRAFT TABLETOP
+   ========================================================================== */
+.deck-stack {
+  display: inline-flex !important;
+  vertical-align: top;
+}
+
+.felt-top {
+  height: 38px !important;
+  min-height: 38px !important;
+  max-height: 38px !important;
+  box-sizing: border-box !important;
+}
+
+.draft-arena {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+.draft-arena .stage-cards-row {
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.draft-arena .stage-slot {
+  gap: 5px !important;
+}
+.draft-arena .stage-caption {
+  height: 17px;
+  line-height: 17px;
+  max-width: 148px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+}
+
+.draft-top-slot {
+  height: 22px;
+  min-height: 22px;
+  max-height: 22px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12.2px;
+  font-weight: 600;
+  color: rgba(236, 246, 240, 0.9);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.draft-top-slot span {
+  max-width: 96%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.draft-action-slot {
+  height: 38px;
+  min-height: 38px;
+  max-height: 38px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: nowrap !important;
+}
+
+.draft-act-btn {
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+  padding: 0 13px !important;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-sizing: border-box !important;
+}
+
+/* Lock .felt-mid & #felt-hand-cards across BOTH DRAFT and PLAY (0.0px delta!) */
+#felt-table-el[data-phase="DRAFT"] .felt-mid,
+#felt-table-el[data-phase="PLAY"] .felt-mid {
+  height: 242px !important;
+  min-height: 242px !important;
+  max-height: 242px !important;
+  margin: 0 !important;
+  padding: 6px 0 !important;
+  box-sizing: border-box !important;
+}
+
+#felt-table-el[data-phase="DRAFT"] #felt-hand-cards.hand-well-1row,
+#felt-table-el[data-phase="AUCTION"] #felt-hand-cards.hand-well-1row,
+#felt-table-el[data-phase="PLAY"] #felt-hand-cards.hand-well-1row {
+  height: 122px !important;
+  min-height: 122px !important;
+  max-height: 122px !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+#felt-table-el[data-phase="DRAFT"] #felt-hand-cards.hand-well-2row,
+#felt-table-el[data-phase="AUCTION"] #felt-hand-cards.hand-well-2row,
+#felt-table-el[data-phase="PLAY"] #felt-hand-cards.hand-well-2row {
+  box-sizing: border-box !important;
+  margin: 0 !important;
+}
+
+@media (max-width: 920px) {
+  .felt-top {
+    height: 26px !important;
+    min-height: 26px !important;
+    max-height: 26px !important;
+  }
+  .draft-arena {
+    gap: 5px;
+  }
+  .draft-arena .stage-slot {
+    gap: 4px !important;
+  }
+  .draft-arena .stage-caption {
+    height: 16px;
+    line-height: 16px;
+    font-size: 10.5px;
+    max-width: 132px;
+  }
+  .draft-top-slot {
+    height: 20px;
+    min-height: 20px;
+    max-height: 20px;
+    font-size: 11.3px;
+  }
+  .draft-action-slot {
+    height: 36px;
+    min-height: 36px;
+    max-height: 36px;
+    gap: 6px;
+  }
+  .draft-act-btn {
+    height: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+    padding: 0 10px !important;
+    font-size: 11.5px !important;
+    flex: 1 1 0;
+    max-width: 185px;
+  }
+  #felt-table-el[data-phase="DRAFT"] .felt-mid,
+  #felt-table-el[data-phase="PLAY"] .felt-mid {
+    height: 206px !important;
+    min-height: 206px !important;
+    max-height: 206px !important;
+    margin: 2px 0 !important;
+    padding: 2px 0 !important;
+  }
+}
+
+@media (max-width: 920px) and (max-height: 710px) {
+  .draft-arena {
+    gap: 4px;
+  }
+  .draft-top-slot {
+    height: 18px;
+    min-height: 18px;
+    max-height: 18px;
+    font-size: 10.6px;
+  }
+  .draft-action-slot {
+    height: 32px;
+    min-height: 32px;
+    max-height: 32px;
+  }
+  .draft-act-btn {
+    height: 30px !important;
+    min-height: 30px !important;
+    max-height: 30px !important;
+    font-size: 10.8px !important;
+    padding: 0 8px !important;
+  }
+  #felt-table-el[data-phase="DRAFT"] .felt-mid,
+  #felt-table-el[data-phase="PLAY"] .felt-mid {
+    height: 184px !important;
+    min-height: 184px !important;
+    max-height: 184px !important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -14198,11 +14403,13 @@ function renderFelt() {
       <div class="deck-stack" title="Face-down discard pile — remember key Spades & Aces!">${renderSalonCardBack("", { size: "sm" })}</div>
       <span class="felt-pill mono-num" style="font-size:11px;padding:3px 9px;">Tossed ${myDiscCount}/13</span>`;
   } else {
-    discWrap.innerHTML = `<div style="font-size:11px;color:rgba(220,244,232,0.55);text-align:center;">Face-Down<br/>Discards</div>`;
+    discWrap.innerHTML = `
+      <div class="empty-slot trick-mat-slot" style="width:54px;height:76px;font-size:9.8px;padding:4px;"><span>Buried<br/>Pile</span></div>
+      <span class="felt-pill mono-num" style="font-size:11px;padding:3px 9px;opacity:0.78;">Tossed 0/13</span>`;
   }
 
   const feltTableEl = document.getElementById("felt-table-el");
-  if (feltTableEl) feltTableEl.setAttribute("data-phase", APP.trickHold ? "PLAY" : st.phase);
+  if (feltTableEl) feltTableEl.setAttribute("data-phase", APP.trickHold ? "PLAY" : (APP.draftReveal ? "DRAFT" : st.phase));
   const stage = document.getElementById("felt-center-stage");
 
   if (APP.passPlayShield) {
@@ -14240,23 +14447,25 @@ function renderFelt() {
     const dr = APP.draftReveal;
     const isStep = paceCfg().stepWait;
     stage.innerHTML = `
-      <div class="stage-stack anim-pop">
-        <div class="felt-pill" style="color:#f7d98a;">
-          ${dr.keptSecond ? "You tossed Card 1 &amp; drew Card 2!" : "You kept Card 1 &amp; revealed Card 2 before tossing it!"}
+      <div class="draft-arena" onclick="advanceOverlay()" style="cursor:pointer;" title="Tap to continue draft">
+        <div class="draft-top-slot" style="color:#f7d98a;">
+          <span>${dr.keptSecond ? "Drew blind Card 2 — tossed Card 1 face-down" : "Kept Card 1 — peeked &amp; tossed Card 2 face-down"}</span>
         </div>
         <div class="stage-cards-row">
           <div class="stage-slot">
             ${renderSVGCard(dr.kept, { size: "lg", glow: true, anim: "anim-flip", fourColor: APP.fourColor })}
-            <span class="reveal-tag kept">Kept in Hand</span>
+            <span class="stage-caption" style="color:#86efac;font-weight:800;">✓ Kept in Hand</span>
           </div>
           <div class="stage-slot">
             ${renderSVGCard(dr.tossed, { size: "lg", anim: "anim-flip", fourColor: APP.fourColor })}
-            <span class="reveal-tag tossed">Tossed Face-Down — Remember It!</span>
+            <span class="stage-caption" style="color:#fde08d;font-weight:800;">✕ Tossed — Remember!</span>
           </div>
         </div>
-        <button type="button" onclick="advanceOverlay()" class="${isStep ? 'btn btn-gold' : 'felt-pill'}" style="cursor:pointer;">
-          ${isStep ? "Continue Draft →" : "Click or press Space to continue now"}
-        </button>
+        <div class="draft-action-slot">
+          <button type="button" onclick="event.stopPropagation();advanceOverlay()" class="${isStep ? 'btn btn-gold draft-act-btn' : 'trick-status-pill'}" style="cursor:pointer;">
+            ${isStep ? "Continue Draft →" : "Memorize buried card · Tap to skip"}
+          </button>
+        </div>
       </div>`;
   } else if (APP.trickHold) {
     const th = APP.trickHold;
@@ -14296,25 +14505,32 @@ function renderFelt() {
       if (bothLook) {
         const c2 = st.draftCard2();
         stage.innerHTML = `
-          <div class="stage-stack anim-pop">
-            <div class="felt-pill" style="color:#f7d98a;">
-              Both-Look Specialist Turn (${st.draftStep === 0 ? "Turn 1" : "Final Turn 26"}) — Pick the card to KEEP
+          <div class="draft-arena">
+            <div class="draft-top-slot" style="color:#f7d98a;">
+              <span>★ Both-Look (${st.draftStep === 0 ? "Step 1/26" : "Final Step 26/26"}) — Pick 1 Card to Keep</span>
             </div>
             <div class="stage-cards-row">
               <div class="stage-slot">
                 ${renderSVGCard(c1, { size: "lg", playable: true, onclick: "onHumanDraft(false)", anim: "anim-flip", fourColor: APP.fourColor })}
-                <button type="button" onclick="onHumanDraft(false)" class="btn btn-primary btn-sm">Keep ${cardStr(c1)}</button>
+                <span class="stage-caption" style="color:#f7d98a;">Card 1 (Face-Up)</span>
               </div>
               <div class="stage-slot">
                 ${renderSVGCard(c2, { size: "lg", playable: true, onclick: "onHumanDraft(true)", anim: "anim-flip", fourColor: APP.fourColor })}
-                <button type="button" onclick="onHumanDraft(true)" class="btn btn-primary btn-sm">Keep ${cardStr(c2)}</button>
+                <span class="stage-caption" style="color:#f7d98a;">Card 2 (Face-Up)</span>
               </div>
+            </div>
+            <div class="draft-action-slot">
+              <button type="button" onclick="onHumanDraft(false)" class="btn btn-primary draft-act-btn">Keep ${cardStr(c1)}</button>
+              <button type="button" onclick="onHumanDraft(true)" class="btn btn-gold draft-act-btn">Keep ${cardStr(c2)}</button>
             </div>
           </div>`;
       } else {
+        const topLine = APP.oppCallout || `Step ${st.draftStep + 1} of 26 · Single-Look Draft`;
         stage.innerHTML = `
-          <div class="stage-stack anim-pop">
-            ${APP.oppCallout ? `<div style="font-size:12px;color:rgba(232,245,238,0.85);">${escHtml(APP.oppCallout)}</div>` : ""}
+          <div class="draft-arena">
+            <div class="draft-top-slot">
+              <span>${escHtml(topLine)}</span>
+            </div>
             <div class="stage-cards-row">
               <div class="stage-slot">
                 <div class="deck-stack">${renderSalonCardBack(`${deckLeft} left`, { size: "lg", playable: true, onclick: "onHumanDraft(true)" })}</div>
@@ -14325,17 +14541,27 @@ function renderFelt() {
                 <span class="stage-caption" style="color:#f7d98a;">Card 1 (Visible)</span>
               </div>
             </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
-              <button type="button" onclick="onHumanDraft(false)" class="btn btn-primary">Keep ${cardStr(c1)} (Peek &amp; Toss Card 2)</button>
-              <button type="button" onclick="onHumanDraft(true)" class="btn btn-gold">Toss ${cardStr(c1)} &amp; Draw Blind</button>
+            <div class="draft-action-slot">
+              <button type="button" onclick="onHumanDraft(false)" class="btn btn-primary draft-act-btn">Keep ${cardStr(c1)} &amp; Peek</button>
+              <button type="button" onclick="onHumanDraft(true)" class="btn btn-gold draft-act-btn">Toss ${cardStr(c1)} · Draw Blind</button>
             </div>
           </div>`;
       }
     } else {
       stage.innerHTML = `
-        <div class="stage-stack">
-          <div class="deck-stack">${renderSalonCardBack(`${deckLeft} left`, { size: "lg" })}</div>
-          <div class="felt-pill anim-pop" style="color:#f7d98a;">${escHtml(APP.oppCallout || (oppInfo.name + " is drafting..."))}</div>
+        <div class="draft-arena">
+          <div class="draft-top-slot">
+            <span>Step ${st.draftStep + 1} of 26 · Opponent’s Draft Turn</span>
+          </div>
+          <div class="stage-cards-row">
+            <div class="stage-slot">
+              <div class="deck-stack">${renderSalonCardBack(`${deckLeft} left`, { size: "lg" })}</div>
+              <span class="stage-caption">Step ${st.draftStep + 1} of 26</span>
+            </div>
+          </div>
+          <div class="draft-action-slot">
+            <div class="trick-status-pill" style="color:#f7d98a;">${escHtml(APP.oppCallout || (oppInfo.name + " is drafting..."))}</div>
+          </div>
         </div>`;
     }
   } else if (st.phase === "AUCTION") {
@@ -14622,7 +14848,7 @@ function renderCoachBar() {
     return;
   }
   if (!isHumanTurn()) {
-    if (APP.st.phase === "PLAY" && !bar.classList.contains("hidden") && bar.innerHTML.trim()) {
+    if ((APP.st.phase === "PLAY" || APP.st.phase === "DRAFT" || APP.st.phase === "AUCTION") && !bar.classList.contains("hidden") && bar.innerHTML.trim()) {
       return; // Hold coach bar steady during opponent's trick reply so the board never jumps!
     }
     bar.classList.add("hidden");
