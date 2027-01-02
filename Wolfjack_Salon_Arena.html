@@ -4584,6 +4584,48 @@ html, body, body.mobile-play-lock {
   }
 }
 
+
+/* ==========================================================================
+   V14 COOKIE & MULTI-VAULT PROGRESS PERSISTENCE UI
+   ========================================================================== */
+.splash-prog-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  background: rgba(250, 204, 21, 0.18);
+  border: 1px solid rgba(250, 204, 21, 0.52);
+  color: #fde68a;
+  vertical-align: middle;
+}
+.save-vault-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 8px;
+  margin: 8px 0;
+}
+.save-vault-stat {
+  padding: 9px 11px;
+  border-radius: 11px;
+  background: rgba(11, 36, 26, 0.07);
+  border: 1px solid var(--border);
+}
+.save-vault-stat .lbl {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.save-vault-stat .val {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--emerald);
+  margin-top: 2px;
+}
+
 </style>
 </head>
 <body>
@@ -4619,6 +4661,7 @@ html, body, body.mobile-play-lock {
         <button type="button" id="btn-music-desktop" onclick="toggleMusic()" class="btn btn-soft btn-sm" title="Toggle Velvet Parlor Lounge Jazz">🎵 Lounge</button>
         <button type="button" id="btn-voice-desktop" onclick="toggleVoiceActing()" class="btn btn-active-emerald btn-sm" title="Toggle Studio Voice Acting">🎙 Voice</button>
         <button type="button" id="btn-sfx-desktop" onclick="toggleSfx()" class="btn btn-soft btn-sm" title="Toggle Parlor Card & Chip Sound Effects">🔊 SFX</button>
+        <button type="button" id="btn-save-desktop" onclick="openSaveProgressModal()" class="btn btn-soft btn-sm" title="Cookie &amp; Vault Progress Save Manager">🍪 Save</button>
         <button type="button" id="btn-sig-deals" onclick="openSigModal()" class="btn btn-soft btn-sm">★ Signature Deals</button>
         <button type="button" id="btn-new-match" onclick="openSetupModal()" class="btn btn-primary btn-sm">Rivals &amp; Match</button>
       </div>
@@ -4758,7 +4801,10 @@ html, body, body.mobile-play-lock {
                 KB’s Complete Curriculum (<span id="kb-syllabus-summary">0 / 22</span>)
               </h3>
             </div>
-            <span class="kb-reliquary-hotspot" onclick="toggleKbReliquaryDrawer(event)">✕ Return to Candlelit Study</span>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <button type="button" class="kb-reliquary-hotspot" onclick="openSaveProgressModal(event)" title="Inspect saved cookies or export/restore a Save Seal">🍪 Auto-Saved · Backup / Restore</button>
+              <span class="kb-reliquary-hotspot" onclick="toggleKbReliquaryDrawer(event)">✕ Return to Candlelit Study</span>
+            </div>
           </div>
           <div id="kb-chapter-strip" style="display:none;"></div>
           <div class="kb-reliquary-section-lbl">Part 0 · The Primer — How to Play &amp; Score Wolfjack (Open Anytime)</div>
@@ -4824,6 +4870,7 @@ html, body, body.mobile-play-lock {
               </h3>
             </div>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <button type="button" class="kb-reliquary-hotspot" onclick="openSaveProgressModal(event)" title="Inspect saved cookies or export/restore a Save Seal">🍪 Auto-Saved · Backup</button>
               <button type="button" id="btn-story-freeroam" class="kb-reliquary-hotspot" onclick="toggleStoryFreeRoam(); renderStoryTheaterPanel();">🔓 Free-Roam All: OFF</button>
               <span class="kb-reliquary-hotspot" onclick="toggleStoryChandelierDrawer(event)">✕ Return to Parlor Room</span>
             </div>
@@ -5120,6 +5167,8 @@ html, body, body.mobile-play-lock {
         <span class="splash-dot">·</span>
         <button type="button" id="btn-splash-music" onclick="toggleMusic()" class="splash-quiet-link">🎵 Velvet Lounge: OFF</button>
         <span class="splash-dot">·</span>
+        <button type="button" id="btn-splash-save" onclick="openSaveProgressModal()" class="splash-quiet-link">🍪 Save &amp; Cookies</button>
+        <span class="splash-dot">·</span>
         <button type="button" onclick="openLicenseModal()" class="splash-quiet-link">⚖ License v1.2</button>
       </div>
     </div>
@@ -5177,6 +5226,7 @@ html, body, body.mobile-play-lock {
         <button type="button" id="mm-btn-banter" onclick="toggleBanter()" class="btn btn-active-emerald">💬 Banter: ON</button>
         <button type="button" id="mm-btn-coach" onclick="toggleCoach()" class="btn btn-soft">💡 Coach: OFF</button>
         <button type="button" onclick="closeMobileMenuModal(); openParlorSplash();" class="btn btn-gold">🏛 Title Screen</button>
+        <button type="button" id="mm-btn-save" onclick="closeMobileMenuModal(); openSaveProgressModal();" class="btn btn-primary" style="grid-column:1 / -1;">🍪 Save Progress &amp; Cookies</button>
       </div>
 
       <div>
@@ -5196,6 +5246,74 @@ html, body, body.mobile-play-lock {
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid var(--border);">
         <span style="font-size:11px;color:var(--muted);">© 2026–2027 J. E. Pascoe</span>
         <button type="button" onclick="closeMobileMenuModal(); openLicenseModal();" class="btn btn-gold btn-sm">⚖ View Pascoe License v1.2</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- COOKIE & MULTI-VAULT SAVE PROGRESS MANAGER MODAL -->
+  <div id="save-progress-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeSaveProgressModal()">
+    <div class="modal-card" style="max-width:580px;">
+      <div class="modal-hdr">
+        <div>
+          <h2 class="serif section-title">Parlor Progress &amp; Cookie Vault</h2>
+          <p class="section-sub">Your KB Tutorial seals, Story Lantern stars, and parlor preferences auto-save to browser cookies and local vaults after every step.</p>
+        </div>
+        <button type="button" onclick="closeSaveProgressModal()" class="btn btn-soft btn-sm">Done</button>
+      </div>
+
+      <div class="save-vault-grid">
+        <div class="save-vault-stat">
+          <div class="lbl">Storage Vaults</div>
+          <div id="save-cookie-status-pill" class="val" style="font-size:12.5px;">🍪 Cookie + Vault Active</div>
+        </div>
+        <div class="save-vault-stat">
+          <div class="lbl">KB Tutorials</div>
+          <div id="save-lessons-summary" class="val mono-num">0 / 22 Cleared</div>
+        </div>
+        <div class="save-vault-stat">
+          <div class="lbl">Story Campaign</div>
+          <div id="save-story-summary" class="val mono-num">0 / 9 Lanterns · ★ 0</div>
+        </div>
+      </div>
+
+      <div class="sub-card" style="padding:11px 13px;display:flex;flex-direction:column;gap:7px;">
+        <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:var(--emerald);">
+          1. Portable Save Seal (Carry Progress Across Any Browser or Device)
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <input id="save-export-code-input" type="text" readonly class="salon-select mono-num" style="flex:1;min-width:180px;font-size:11.5px;padding:7px 9px;" />
+          <button type="button" onclick="copySaveSealCode()" class="btn btn-primary btn-sm">Copy Save Code</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" onclick="copySaveBookmarkLink()" class="btn btn-soft btn-sm">🔗 Copy Bookmarkable Save Link</button>
+          <button type="button" onclick="downloadSaveProgressJson()" class="btn btn-soft btn-sm">⬇ Download .JSON Backup</button>
+        </div>
+      </div>
+
+      <div class="sub-card" style="padding:11px 13px;display:flex;flex-direction:column;gap:7px;">
+        <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:var(--gold-dark);">
+          2. Restore Progress From Save Code or .JSON File
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <input id="save-import-code-input" type="text" placeholder="Paste WJS1-... Save Code or JSON backup..." class="salon-select mono-num" style="flex:1;min-width:180px;font-size:11.5px;padding:7px 9px;" />
+          <button type="button" onclick="importSaveSealFromInput()" class="btn btn-gold btn-sm">Restore Code</button>
+        </div>
+        <div>
+          <input id="save-json-file-input" type="file" accept=".json,application/json,text/plain" class="hidden" onchange="handleSaveJsonFileInput(event)" />
+          <button type="button" onclick="triggerSaveJsonFileUpload()" class="btn btn-soft btn-sm">📂 Load .JSON Backup File</button>
+        </div>
+      </div>
+
+      <div id="save-feedback-msg" style="font-size:12px;font-weight:700;color:var(--emerald);min-height:18px;"></div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border);">
+        <button type="button" id="btn-reset-progress-step1" onclick="promptResetAllProgress()" class="btn btn-soft btn-sm" style="color:var(--crimson);">Reset All Progress…</button>
+        <div id="save-reset-confirm-row" class="hidden" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <span style="font-size:11.5px;font-weight:700;color:var(--crimson);">Erase all lessons &amp; story stars?</span>
+          <button type="button" onclick="confirmResetAllProgress()" class="btn btn-primary btn-sm" style="background:var(--crimson);border-color:var(--crimson);">Yes, Erase</button>
+          <button type="button" onclick="cancelResetAllProgress()" class="btn btn-soft btn-sm">Cancel</button>
+        </div>
+        <button type="button" onclick="persistMasterProgressNow(true)" class="btn btn-gold btn-sm">🍪 Save Now</button>
       </div>
     </div>
   </div>
@@ -13138,6 +13256,7 @@ function dismissVsBanner() {
 
 function openParlorSplash() {
   APP.splashOpen = true;
+  if (typeof refreshSplashProgressBadges === "function") refreshSplashProgressBadges();
   const sp = document.getElementById("parlor-splash");
   if (sp) {
     sp.classList.remove("hidden", "splash-exit");
@@ -21481,6 +21600,953 @@ window.addEventListener("DOMContentLoaded", () => {
     joinOnlineRoom(code);
   }
 });
+
+
+// =============================================================================
+// V14 PERSISTENT COOKIE + CANVAS PAGEVAULT + INDEXEDDB + LOCAL/SESSION ENGINE
+// Automatically saves & restores all 22 KB Lessons (Primer + Treatise Seals),
+// all 9 Story Mode Lanterns & Stars, active scene/beat bookmarks, and preferences.
+// =============================================================================
+const WJ_COOKIE_PROG = "wj_progress_v14";
+const WJ_COOKIE_PREF = "wj_prefs_v14";
+const WJ_LS_MASTER   = "wolfjack_master_save_v14";
+const WJ_WN_PREFIX   = "WJSAVE14:";
+const WJ_IDB_NAME    = "WolfjackParlorVault_v14";
+const WJ_IDB_STORE   = "saves";
+
+APP.saveResetEpoch = Number(initPrefs.saveResetEpoch) || 0;
+APP.saveLastTimestamp = Number(initPrefs.saveLastTimestamp) || 0;
+APP.savedKbBookmark = { lessonId: null, mode: "intro", beatIdx: 0 };
+APP.savedStoryBookmark = { chapterId: null, mode: "intro", beatIdx: 0 };
+let _wjCookieWritable = false;
+let _wjPageVaultAvailable = Boolean(typeof window !== "undefined" && window.pageVault);
+let _wjLocalWritable = false;
+let _wjPageVaultHydrated = !(typeof window !== "undefined" && window.pageVault);
+let _wjIdbHydrated = (typeof indexedDB === "undefined" || !indexedDB);
+let _wjPendingAsyncFlush = false;
+
+function _writeBrowserCookie(name, rawObj) {
+  try {
+    if (typeof document === "undefined") return false;
+    const enc = encodeURIComponent(JSON.stringify(rawObj));
+    const exp = new Date(Date.now() + 365 * 86400 * 1000).toUTCString();
+    const sec = (typeof location !== "undefined" && location.protocol === "https:") ? "; Secure" : "";
+    document.cookie = `${name}=${enc}; expires=${exp}; max-age=31536000; path=/; SameSite=Lax${sec}`;
+    const check = _readBrowserCookie(name);
+    if (check && typeof check === "object") {
+      _wjCookieWritable = true;
+      return true;
+    }
+  } catch (_) {}
+  return false;
+}
+
+function _readBrowserCookie(name) {
+  try {
+    if (typeof document === "undefined" || !document.cookie) return null;
+    const parts = document.cookie.split(";");
+    const prefix = name + "=";
+    for (let i = 0; i < parts.length; i++) {
+      const c = parts[i].trim();
+      if (c.startsWith(prefix)) {
+        const val = c.slice(prefix.length);
+        if (!val) return null;
+        return JSON.parse(decodeURIComponent(val));
+      }
+    }
+  } catch (_) {}
+  return null;
+}
+
+function _writeWindowNameBackup(snap) {
+  try {
+    if (typeof window === "undefined") return;
+    const json = JSON.stringify(snap);
+    try { sessionStorage.setItem(WJ_LS_MASTER, json); } catch (_) {}
+    const cur = String(window.name || "");
+    const lines = cur.split("\n").filter(x => !x.startsWith(WJ_WN_PREFIX));
+    lines.push(WJ_WN_PREFIX + json);
+    window.name = lines.join("\n");
+  } catch (_) {}
+}
+
+function _readWindowNameBackup() {
+  try {
+    if (typeof window !== "undefined") {
+      try {
+        const ss = sessionStorage.getItem(WJ_LS_MASTER);
+        if (ss) return JSON.parse(ss);
+      } catch (_) {}
+      const cur = String(window.name || "");
+      const line = cur.split("\n").find(x => x.startsWith(WJ_WN_PREFIX));
+      if (line) return JSON.parse(line.slice(WJ_WN_PREFIX.length));
+    }
+  } catch (_) {}
+  return null;
+}
+
+function _writeIdbSnapshot(snap) {
+  try {
+    if (typeof indexedDB === "undefined" || !indexedDB) return;
+    const req = indexedDB.open(WJ_IDB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(WJ_IDB_STORE)) db.createObjectStore(WJ_IDB_STORE);
+    };
+    req.onsuccess = () => {
+      try {
+        const db = req.result;
+        const tx = db.transaction(WJ_IDB_STORE, "readwrite");
+        tx.objectStore(WJ_IDB_STORE).put(snap, "master");
+        tx.oncomplete = () => { try { db.close(); } catch (_) {} };
+      } catch (_) {}
+    };
+    req.onerror = () => {};
+  } catch (_) {}
+}
+
+function _readIdbSnapshotAsync(cb) {
+  try {
+    if (typeof indexedDB === "undefined" || !indexedDB) { cb(null); return; }
+    const req = indexedDB.open(WJ_IDB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(WJ_IDB_STORE)) db.createObjectStore(WJ_IDB_STORE);
+    };
+    req.onsuccess = () => {
+      try {
+        const db = req.result;
+        const tx = db.transaction(WJ_IDB_STORE, "readonly");
+        const getReq = tx.objectStore(WJ_IDB_STORE).get("master");
+        getReq.onsuccess = () => {
+          const res = getReq.result || null;
+          try { db.close(); } catch (_) {}
+          cb(res && typeof res === "object" ? res : null);
+        };
+        getReq.onerror = () => { try { db.close(); } catch (_) {} cb(null); };
+      } catch (_) { cb(null); }
+    };
+    req.onerror = () => { cb(null); };
+  } catch (_) { cb(null); }
+}
+
+function buildCompactProgressSnapshot() {
+  let cMask = 0;
+  let pMask = 0;
+  for (let i = 0; i < KB_TUTORIAL_LESSONS.length; i++) {
+    const id = KB_TUTORIAL_LESSONS[i].id;
+    if (APP.tutorialProgress && APP.tutorialProgress.cleared && APP.tutorialProgress.cleared[id]) {
+      cMask |= (1 << i);
+    }
+    if (APP.tutorialProgress && APP.tutorialProgress.practiced && APP.tutorialProgress.practiced[id]) {
+      pMask |= (1 << i);
+    }
+  }
+  const selKbId = (APP.savedKbBookmark && APP.savedKbBookmark.lessonId) || (APP.kbTheater && APP.kbTheater.lessonId) || (APP.tutorialProgress && APP.tutorialProgress.selectedId) || "B1_follow_suit";
+  const kbIdx = Math.max(0, KB_TUTORIAL_LESSONS.findIndex(x => x.id === selKbId));
+  const kbMode = ((APP.savedKbBookmark && APP.savedKbBookmark.mode) || (APP.kbTheater && APP.kbTheater.mode)) === "outro" ? "o" : "i";
+  const kbBeat = Math.max(0, Number((APP.savedKbBookmark && APP.savedKbBookmark.beatIdx) ?? (APP.kbTheater && APP.kbTheater.beatIdx) ?? 0));
+
+  let starsStr = "";
+  for (let i = 0; i < STORY_CHAPTERS.length; i++) {
+    const sc = STORY_CHAPTERS[i];
+    const st = clamp(Number((APP.storyProgress && APP.storyProgress.stars && APP.storyProgress.stars[sc.id]) || 0), 0, 3);
+    starsStr += String(st);
+  }
+  const selStId = (APP.savedStoryBookmark && APP.savedStoryBookmark.chapterId) || APP.selectedStoryIssueId || (APP.storyTheater && APP.storyTheater.chapterId) || nextUnfinishedChapter().id;
+  const stIdx = Math.max(0, STORY_CHAPTERS.findIndex(x => x.id === selStId));
+  const stMode = ((APP.savedStoryBookmark && APP.savedStoryBookmark.mode) || (APP.storyTheater && APP.storyTheater.mode)) === "outro" ? "o" : "i";
+  const stBeat = Math.max(0, Number((APP.savedStoryBookmark && APP.savedStoryBookmark.beatIdx) ?? (APP.storyTheater && APP.storyTheater.beatIdx) ?? 0));
+
+  const nb = APP.kokoNb || {};
+  const kArr = [
+    Math.round(clamp(nb.orin_draft ?? 0.28, 0, 1) * 100),
+    Math.round(clamp(nb.arthur_count ?? 0.28, 0, 1) * 100),
+    Math.round(clamp(nb.silas_escape ?? 0.28, 0, 1) * 100),
+    Math.round(clamp(nb.lyra_buyout ?? 0.28, 0, 1) * 100),
+    Math.round(clamp(nb.aldric_end ?? 0.28, 0, 1) * 100),
+    Math.max(0, Math.round(nb.hands_practiced || 0)),
+  ];
+
+  return {
+    v: 14,
+    e: APP.saveResetEpoch || 0,
+    t: APP.saveLastTimestamp || Date.now(),
+    c: cMask,
+    p: pMask,
+    l: kbIdx,
+    lm: kbMode,
+    lb: kbBeat,
+    s: starsStr,
+    f: (APP.storyProgress && APP.storyProgress.freeRoam) ? 1 : 0,
+    ch: stIdx,
+    cm: stMode,
+    cb: stBeat,
+    k: kArr,
+  };
+}
+
+function buildCompactPrefsSnapshot() {
+  return {
+    e: APP.saveResetEpoch || 0,
+    t: APP.saveLastTimestamp || Date.now(),
+    nm: String(APP.playerName || "").slice(0, 20),
+    av: String(APP.avatarKey || "fenrir"),
+    pc: String(APP.pace || "relaxed"),
+    fc: APP.fourColor ? 1 : 0,
+    sf: APP.sfx ? 1 : 0,
+    vo: APP.voiceActing ? 1 : 0,
+    bn: APP.showBanter ? 1 : 0,
+  };
+}
+
+function normalizeAnyProgressObj(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  if (typeof raw.c === "number" && typeof raw.s === "string") {
+    return {
+      v: 14,
+      e: Number(raw.e) || 0,
+      t: Number(raw.t) || 0,
+      c: Number(raw.c) || 0,
+      p: Number(raw.p) || 0,
+      l: clamp(Number(raw.l) || 0, 0, KB_TUTORIAL_LESSONS.length - 1),
+      lm: raw.lm === "o" ? "o" : "i",
+      lb: Math.max(0, Number(raw.lb) || 0),
+      s: String(raw.s || "000000000").padEnd(9, "0").slice(0, 9),
+      f: raw.f ? 1 : 0,
+      ch: clamp(Number(raw.ch) || 0, 0, STORY_CHAPTERS.length - 1),
+      cm: raw.cm === "o" ? "o" : "i",
+      cb: Math.max(0, Number(raw.cb) || 0),
+      k: Array.isArray(raw.k) ? raw.k : null,
+      prefs: raw.prefs || null,
+    };
+  }
+  return null;
+}
+
+function mergeTwoProgressSnapshots(a, b) {
+  if (!a) return b;
+  if (!b) return a;
+  const ea = Number(a.e) || 0;
+  const eb = Number(b.e) || 0;
+  if (ea > eb) return a;
+  if (eb > ea) return b;
+
+  const newer = (Number(b.t) || 0) >= (Number(a.t) || 0) ? b : a;
+  const older = newer === b ? a : b;
+
+  let mergedStars = "";
+  for (let i = 0; i < 9; i++) {
+    const sa = clamp(Number(a.s?.[i] || 0), 0, 3);
+    const sb = clamp(Number(b.s?.[i] || 0), 0, 3);
+    mergedStars += String(Math.max(sa, sb));
+  }
+
+  let kMerged = newer.k || older.k || null;
+  if (Array.isArray(a.k) && Array.isArray(b.k) && a.k.length >= 6 && b.k.length >= 6) {
+    kMerged = [
+      Math.max(a.k[0], b.k[0]),
+      Math.max(a.k[1], b.k[1]),
+      Math.max(a.k[2], b.k[2]),
+      Math.max(a.k[3], b.k[3]),
+      Math.max(a.k[4], b.k[4]),
+      Math.max(a.k[5], b.k[5]),
+    ];
+  }
+
+  return {
+    v: 14,
+    e: ea,
+    t: Math.max(Number(a.t) || 0, Number(b.t) || 0),
+    c: (Number(a.c) || 0) | (Number(b.c) || 0),
+    p: (Number(a.p) || 0) | (Number(b.p) || 0),
+    l: newer.l,
+    lm: newer.lm,
+    lb: newer.lb,
+    s: mergedStars,
+    f: (a.f || b.f) ? 1 : 0,
+    ch: newer.ch,
+    cm: newer.cm,
+    cb: newer.cb,
+    k: kMerged,
+    prefs: newer.prefs || older.prefs || null,
+  };
+}
+
+function applyProgressSnapshotToApp(snap, applyPrefs = true) {
+  const s = normalizeAnyProgressObj(snap);
+  if (!s) return false;
+  if ((Number(s.e) || 0) < (APP.saveResetEpoch || 0)) return false;
+
+  APP.saveResetEpoch = Number(s.e) || 0;
+  APP.saveLastTimestamp = Math.max(APP.saveLastTimestamp || 0, Number(s.t) || 0);
+
+  const cleared = {};
+  const practiced = {};
+  for (let i = 0; i < KB_TUTORIAL_LESSONS.length; i++) {
+    const id = KB_TUTORIAL_LESSONS[i].id;
+    if (s.c & (1 << i)) cleared[id] = true;
+    if ((s.p & (1 << i)) || (s.c & (1 << i))) practiced[id] = true;
+  }
+  const bookmarkedLes = KB_TUTORIAL_LESSONS[clamp(s.l, 0, KB_TUTORIAL_LESSONS.length - 1)] || KB_TUTORIAL_LESSONS[0];
+  APP.tutorialProgress = {
+    cleared,
+    practiced,
+    selectedId: bookmarkedLes.id,
+  };
+  APP.savedKbBookmark = {
+    lessonId: bookmarkedLes.id,
+    mode: s.lm === "o" ? "outro" : "intro",
+    beatIdx: Math.max(0, Number(s.lb) || 0),
+  };
+
+  const starsObj = {};
+  for (let i = 0; i < STORY_CHAPTERS.length; i++) {
+    const sc = STORY_CHAPTERS[i];
+    const st = clamp(Number(s.s?.[i] || 0), 0, 3);
+    if (st > 0) starsObj[sc.id] = st;
+  }
+  APP.storyProgress = {
+    stars: starsObj,
+    freeRoam: Boolean(s.f),
+  };
+  const bookmarkedCh = STORY_CHAPTERS[clamp(s.ch, 0, STORY_CHAPTERS.length - 1)] || STORY_CHAPTERS[0];
+  APP.selectedStoryIssueId = bookmarkedCh.id;
+  APP.savedStoryBookmark = {
+    chapterId: bookmarkedCh.id,
+    mode: s.cm === "o" ? "outro" : "intro",
+    beatIdx: Math.max(0, Number(s.cb) || 0),
+  };
+
+  if (Array.isArray(s.k) && s.k.length >= 6 && APP.kokoNb) {
+    APP.kokoNb.orin_draft = clamp(Number(s.k[0]) / 100, 0.05, 1);
+    APP.kokoNb.arthur_count = clamp(Number(s.k[1]) / 100, 0.05, 1);
+    APP.kokoNb.silas_escape = clamp(Number(s.k[2]) / 100, 0.05, 1);
+    APP.kokoNb.lyra_buyout = clamp(Number(s.k[3]) / 100, 0.05, 1);
+    APP.kokoNb.aldric_end = clamp(Number(s.k[4]) / 100, 0.05, 1);
+    APP.kokoNb.hands_practiced = Math.max(APP.kokoNb.hands_practiced || 0, Number(s.k[5]) || 0);
+  }
+
+  if (applyPrefs && s.prefs && typeof s.prefs === "object") {
+    const pf = s.prefs;
+    if (pf.nm && String(pf.nm).trim()) APP.playerName = String(pf.nm).trim().slice(0, 20);
+    if (pf.av && USER_AVATARS[pf.av]) APP.avatarKey = pf.av;
+    if (pf.pc && PACE_CONFIG[pf.pc]) APP.pace = pf.pc;
+    if (pf.fc !== undefined) APP.fourColor = Boolean(pf.fc);
+    if (pf.sf !== undefined) APP.sfx = Boolean(pf.sf);
+    if (pf.vo !== undefined) APP.voiceActing = Boolean(pf.vo);
+    if (pf.bn !== undefined) APP.showBanter = Boolean(pf.bn);
+  }
+
+  refreshSplashProgressBadges();
+  return true;
+}
+
+function persistMasterProgressNow(showFeedback = false, bumpTimestamp = true) {
+  if (bumpTimestamp) APP.saveLastTimestamp = Date.now();
+  const progSnap = buildCompactProgressSnapshot();
+  const prefSnap = buildCompactPrefsSnapshot();
+  const combined = Object.assign({}, progSnap, { prefs: prefSnap });
+
+  // 1. 365-Day Browser Cookies (wj_progress_v14 + wj_prefs_v14, <300B each!)
+  _writeBrowserCookie(WJ_COOKIE_PROG, progSnap);
+  _writeBrowserCookie(WJ_COOKIE_PREF, prefSnap);
+
+  // 2. localStorage (unified master key + legacy keys in sync)
+  try {
+    localStorage.setItem(WJ_LS_MASTER, JSON.stringify(combined));
+    localStorage.setItem(KB_TUTORIAL_PERF_KEY, JSON.stringify(APP.tutorialProgress));
+    localStorage.setItem(VOICE_PREF_KEY, APP.voiceActing ? "1" : "0");
+    const curLegacy = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    Object.assign(curLegacy, {
+      saveResetEpoch: APP.saveResetEpoch,
+      saveLastTimestamp: APP.saveLastTimestamp,
+      playerName: APP.playerName,
+      avatarKey: APP.avatarKey,
+      pace: APP.pace,
+      fourColor: APP.fourColor,
+      sfx: APP.sfx,
+      showBanter: APP.showBanter,
+      storyProgress: APP.storyProgress,
+      selectedStoryIssueId: APP.selectedStoryIssueId,
+      kokoNb: APP.kokoNb,
+    });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(curLegacy));
+    _wjLocalWritable = true;
+  } catch (_) {}
+
+  // 3. sessionStorage + window.name (survives reloads even in strict opaque iframes)
+  _writeWindowNameBackup(combined);
+
+  // 4. IndexedDB asynchronous durable store (gated until initial IDB read finishes so boot never clobbers IDB!)
+  if (_wjIdbHydrated) {
+    _writeIdbSnapshot(combined);
+  } else if (bumpTimestamp) {
+    _wjPendingAsyncFlush = true;
+  }
+
+  // 5. Canvas Native PageVault bridge (gated until initial PageVault load finishes so boot never clobbers PageVault!)
+  try {
+    if (typeof window !== "undefined" && window.pageVault) {
+      _wjPageVaultAvailable = true;
+      if (_wjPageVaultHydrated) {
+        Promise.resolve(window.pageVault.ready).then(() => {
+          try { window.pageVault.save('wolfjack.progress', combined); } catch (_) {}
+        }).catch(() => {});
+      } else if (bumpTimestamp) {
+        _wjPendingAsyncFlush = true;
+      }
+    }
+  } catch (_) {}
+
+  refreshSplashProgressBadges();
+  if (showFeedback) {
+    renderSaveProgressModalState("✓ Saved to browser cookies & local vaults!");
+  }
+}
+
+function encodeSaveSealCode(snap = null) {
+  const obj = snap || Object.assign({}, buildCompactProgressSnapshot(), { prefs: buildCompactPrefsSnapshot() });
+  const json = JSON.stringify(obj);
+  const b64 = btoa(unescape(encodeURIComponent(json))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const chk = sha256Hex(json).slice(0, 6).toUpperCase();
+  return `WJS1-${chk}-${b64}`;
+}
+
+function decodeSaveSealCode(rawStr) {
+  const s = String(rawStr || "").trim();
+  if (!s) return null;
+  if (s.startsWith("{")) {
+    try {
+      const parsed = JSON.parse(s);
+      if (parsed && parsed.seal) return decodeSaveSealCode(parsed.seal);
+      return normalizeAnyProgressObj(parsed);
+    } catch (_) { return null; }
+  }
+  const m = s.match(/WJS1-([A-F0-9]{6})-([A-Za-z0-9_-]+)/i);
+  if (!m) return null;
+  let b64 = m[2].replace(/-/g, "+").replace(/_/g, "/");
+  while (b64.length % 4 !== 0) b64 += "=";
+  try {
+    const json = decodeURIComponent(escape(atob(b64)));
+    if (sha256Hex(json).slice(0, 6).toUpperCase() !== m[1].toUpperCase()) return null;
+    return normalizeAnyProgressObj(JSON.parse(json));
+  } catch (_) { return null; }
+}
+
+function refreshSplashProgressBadges() {
+  const tutDone = KB_TUTORIAL_LESSONS.filter(x => APP.tutorialProgress?.cleared?.[x.id]).length;
+  const tutBtn = document.getElementById("btn-splash-tutorials");
+  if (tutBtn) {
+    tutBtn.innerHTML = tutDone > 0
+      ? `<span>🐍 Tutorials <span class="splash-prog-badge">${tutDone}/22</span></span>`
+      : `<span>🐍 Tutorials</span>`;
+  }
+
+  let lit = 0, totalStars = 0;
+  for (const c of STORY_CHAPTERS) {
+    const st = APP.storyProgress?.stars?.[c.id] || 0;
+    if (st > 0) lit++;
+    totalStars += st;
+  }
+  const stBtn = document.getElementById("btn-splash-story");
+  if (stBtn) {
+    stBtn.innerHTML = lit > 0
+      ? `<span>📖 Story Mode <span class="splash-prog-badge">${lit}/9 ★${totalStars}</span></span>`
+      : `<span>📖 Story Mode</span>`;
+  }
+}
+
+function hydrateAllSavedProgressOnBoot() {
+  try {
+    localStorage.setItem("__wj_probe", "1");
+    localStorage.removeItem("__wj_probe");
+    _wjLocalWritable = true;
+  } catch (_) {}
+
+  // Gather initial snapshot from current APP state (populated from legacy localStorage if any)
+  let best = buildCompactProgressSnapshot();
+  best.t = Number(initPrefs.saveLastTimestamp) || 0;
+  best.prefs = buildCompactPrefsSnapshot();
+
+  // Vault A: Browser Cookies (wj_progress_v14 + wj_prefs_v14)
+  const ckProg = normalizeAnyProgressObj(_readBrowserCookie(WJ_COOKIE_PROG));
+  const ckPref = _readBrowserCookie(WJ_COOKIE_PREF);
+  if (ckProg) {
+    _wjCookieWritable = true;
+    if (ckPref && typeof ckPref === "object") ckProg.prefs = ckPref;
+    best = mergeTwoProgressSnapshots(best, ckProg);
+  }
+
+  // Vault B: Master localStorage key
+  try {
+    const lsRaw = localStorage.getItem(WJ_LS_MASTER);
+    if (lsRaw) {
+      const lsSnap = normalizeAnyProgressObj(JSON.parse(lsRaw));
+      if (lsSnap) best = mergeTwoProgressSnapshots(best, lsSnap);
+    }
+  } catch (_) {}
+
+  // Vault C: sessionStorage / window.name
+  const wnSnap = normalizeAnyProgressObj(_readWindowNameBackup());
+  if (wnSnap) best = mergeTwoProgressSnapshots(best, wnSnap);
+
+  // Vault D: URL ?save=WJS1-... or #save=WJS1-... bookmark import
+  try {
+    const qSave = new URLSearchParams(window.location.search).get("save");
+    const hMatch = (window.location.hash || "").match(/save=(WJS1-[A-F0-9]{6}-[A-Za-z0-9_-]+)/i);
+    const urlCode = qSave || (hMatch && hMatch[1]) || "";
+    if (urlCode) {
+      const urlSnap = decodeSaveSealCode(urlCode);
+      if (urlSnap) {
+        urlSnap.t = Date.now() + 10;
+        best = mergeTwoProgressSnapshots(best, urlSnap);
+      }
+    }
+  } catch (_) {}
+
+  applyProgressSnapshotToApp(best, true);
+  // Prime synchronous stores without bumping timestamp (so async IDB/PageVault timestamps compare accurately!)
+  persistMasterProgressNow(false, false);
+
+  // Async Vault E: IndexedDB hydration (read first, merge, THEN unlock IDB writes!)
+  _readIdbSnapshotAsync((idbRaw) => {
+    _wjIdbHydrated = true;
+    const idbSnap = normalizeAnyProgressObj(idbRaw);
+    if (idbSnap) {
+      const cur = Object.assign({}, buildCompactProgressSnapshot(), { prefs: buildCompactPrefsSnapshot() });
+      const merged = mergeTwoProgressSnapshots(cur, idbSnap);
+      if (merged) {
+        applyProgressSnapshotToApp(merged, true);
+        if (APP.tab === "tutorials") renderKbTutorialsPanel();
+        if (APP.tab === "story") renderStoryTheaterPanel();
+        if (APP.tab === "play") renderAll();
+      }
+    }
+    if (_wjPendingAsyncFlush || idbSnap) {
+      persistMasterProgressNow(false, false);
+    }
+  });
+
+  // Async Vault F: Canvas Native PageVault bridge (read first, merge, THEN unlock PageVault saves!)
+  try {
+    if (typeof window !== "undefined" && window.pageVault) {
+      _wjPageVaultAvailable = true;
+      const applyFromPv = (pvVal) => {
+        if (!pvVal) return false;
+        let pvSnap = null;
+        try {
+          pvSnap = typeof pvVal === "string"
+            ? (decodeSaveSealCode(pvVal) || normalizeAnyProgressObj(JSON.parse(pvVal)))
+            : normalizeAnyProgressObj(pvVal);
+        } catch (_) {}
+        if (!pvSnap) return false;
+        const cur = Object.assign({}, buildCompactProgressSnapshot(), { prefs: buildCompactPrefsSnapshot() });
+        const merged = mergeTwoProgressSnapshots(cur, pvSnap);
+        if (merged) {
+          applyProgressSnapshotToApp(merged, true);
+          if (APP.tab === "tutorials") renderKbTutorialsPanel();
+          if (APP.tab === "story") renderStoryTheaterPanel();
+          if (APP.tab === "play") renderAll();
+          return true;
+        }
+        return false;
+      };
+      if (typeof window.pageVault.onRestore === "function") {
+        window.pageVault.onRestore((data) => {
+          try {
+            const item = (data && data['wolfjack.progress']) ? data['wolfjack.progress'] : data;
+            if (applyFromPv(item)) {
+              _wjPageVaultHydrated = true;
+              persistMasterProgressNow(false, false);
+            }
+          } catch (_) {}
+        });
+      }
+      Promise.resolve(window.pageVault.ready).then(() => {
+        try {
+          return Promise.resolve(window.pageVault.load('wolfjack.progress'));
+        } catch (_) { return null; }
+      }).then((loaded) => {
+        const hadLoaded = applyFromPv(loaded);
+        _wjPageVaultHydrated = true;
+        if (_wjPendingAsyncFlush || hadLoaded || (buildCompactProgressSnapshot().c > 0) || (buildCompactProgressSnapshot().s !== "000000000")) {
+          _wjPendingAsyncFlush = false;
+          persistMasterProgressNow(false, false);
+        }
+      }).catch(() => {
+        _wjPageVaultHydrated = true;
+      });
+    }
+  } catch (_) {
+    _wjPageVaultHydrated = true;
+  }
+}
+
+// Hook legacy save helpers so every preference, tutorial, or story change immediately writes Cookies + Vaults!
+const _v13SavePrefs = savePrefs;
+savePrefs = function(patch) {
+  _v13SavePrefs(patch);
+  if (typeof persistMasterProgressNow === "function") persistMasterProgressNow(false, true);
+};
+
+saveKbTutorialProgress = function() {
+  try { localStorage.setItem(KB_TUTORIAL_PERF_KEY, JSON.stringify(APP.tutorialProgress)); } catch (_) {}
+  persistMasterProgressNow(false, true);
+};
+
+saveStoryAndPupPrefs = function() {
+  _v13SavePrefs({
+    storyProgress: APP.storyProgress,
+    selectedStoryIssueId: APP.selectedStoryIssueId,
+    pupMeta: APP.pupMeta,
+    kokoNb: APP.kokoNb,
+  });
+  persistMasterProgressNow(false, true);
+};
+
+// Upgrade Tutorials entry & beat tracking so reloading NEVER drops you back on an already-cleared Lesson 1!
+openKbScene = function(lessonId, mode = "intro", resumeBeatIdx = 0) {
+  stopKbTypingTimer();
+  const les = getKbTutorialLesson(lessonId);
+  APP.tutorialProgress.selectedId = les.id;
+
+  const unlocked = isKbLessonStoryUnlocked(les.num);
+  const outroUnl = isKbLessonOutroUnlocked(les.num);
+
+  APP.kbTheater.lessonId = les.id;
+  APP.kbTheater.drawerOpen = false;
+  APP.kbTheater.overrideLine = null;
+  APP.kbTheater.overrideSpeaker = null;
+  APP.kbTheater.overrideMood = null;
+  APP.kbTheater.choicePhase = "none";
+  APP.kbTheater.pendingChoice = null;
+
+  if (!unlocked) {
+    APP.kbTheater.mode = "sealed";
+    APP.kbTheater.beats = [];
+    APP.kbTheater.beatIdx = 0;
+    APP.savedKbBookmark = { lessonId: les.id, mode: "intro", beatIdx: 0 };
+    persistMasterProgressNow(false, true);
+    renderKbTutorialsPanel();
+    if (typeof speakNeuralClipById === "function") speakNeuralClipById("kb_sealed_guard", false);
+    return;
+  }
+
+  const useOutro = (mode === "outro" && outroUnl);
+  APP.kbTheater.mode = useOutro ? "outro" : "intro";
+  APP.kbTheater.beats = decodeKbSealedB64(useOutro ? les.sealedOutroB64 : les.sealedIntroB64);
+  const maxBeat = Math.max(0, APP.kbTheater.beats.length - 1);
+  APP.kbTheater.beatIdx = clamp(Number(resumeBeatIdx) || 0, 0, maxBeat);
+  APP.savedKbBookmark = { lessonId: les.id, mode: APP.kbTheater.mode, beatIdx: APP.kbTheater.beatIdx };
+  persistMasterProgressNow(false, true);
+  startKbBeatTypewriter();
+};
+
+enterKbTutorialsTheater = function(forceLessonId = null, forceMode = null) {
+  const nextLes = nextUnsealedKbLesson();
+  if (forceLessonId) {
+    openKbScene(forceLessonId, forceMode || "intro", 0);
+    startKbAlcoveCanvasLoop();
+    return;
+  }
+  const savedId = (APP.savedKbBookmark && APP.savedKbBookmark.lessonId) || APP.tutorialProgress.selectedId || nextLes.id;
+  const savedLes = getKbTutorialLesson(savedId);
+  const allCleared = KB_TUTORIAL_LESSONS.every(x => APP.tutorialProgress.cleared[x.id]);
+  // If the bookmarked lesson was already completed, automatically advance to the next uncompleted lesson!
+  if (APP.tutorialProgress.cleared[savedLes.id] && !allCleared) {
+    openKbScene(nextLes.id, "intro", 0);
+  } else {
+    const resumeMode = forceMode || (APP.savedKbBookmark && APP.savedKbBookmark.lessonId === savedLes.id ? APP.savedKbBookmark.mode : "intro");
+    const resumeBeat = (!forceMode && APP.savedKbBookmark && APP.savedKbBookmark.lessonId === savedLes.id) ? (APP.savedKbBookmark.beatIdx || 0) : 0;
+    openKbScene(savedLes.id, resumeMode, resumeBeat);
+  }
+  startKbAlcoveCanvasLoop();
+};
+
+const _v13OnKbTheaterStageClick = onKbTheaterStageClick;
+onKbTheaterStageClick = function(ev) {
+  const prevBeat = APP.kbTheater.beatIdx;
+  const prevId = APP.kbTheater.lessonId;
+  _v13OnKbTheaterStageClick(ev);
+  if (APP.kbTheater.beatIdx !== prevBeat || APP.kbTheater.lessonId !== prevId) {
+    APP.savedKbBookmark = {
+      lessonId: APP.kbTheater.lessonId,
+      mode: APP.kbTheater.mode === "outro" ? "outro" : "intro",
+      beatIdx: APP.kbTheater.beatIdx || 0,
+    };
+    persistMasterProgressNow(false, true);
+  }
+};
+
+// Upgrade Story Mode entry & beat tracking so reloading NEVER resets back to ch1_koko after lighting Lanterns!
+openStoryParlorScene = function(chapterId, mode = "intro", resumeBeatIdx = 0) {
+  stopStoryTypingTimer();
+  const ch = getStoryChapter(chapterId);
+  APP.selectedStoryIssueId = ch.id;
+  const stars = APP.storyProgress.stars[ch.id] || 0;
+  const sc = IMMERSIVE_STORY_SCENES[ch.id] || IMMERSIVE_STORY_SCENES.ch1_koko;
+
+  const useOutro = (mode === "outro" && (stars > 0 || APP.storyProgress.freeRoam));
+  APP.storyTheater.chapterId = ch.id;
+  APP.storyTheater.mode = useOutro ? "outro" : "intro";
+  APP.storyTheater.beats = useOutro ? sc.outro : sc.intro;
+  const maxBeat = Math.max(0, APP.storyTheater.beats.length - 1);
+  APP.storyTheater.beatIdx = clamp(Number(resumeBeatIdx) || 0, 0, maxBeat);
+  APP.storyTheater.drawerOpen = false;
+  APP.storyTheater.overrideLine = null;
+  APP.storyTheater.overrideSpeaker = null;
+  APP.storyTheater.choicePhase = "none";
+  APP.storyTheater.pendingChoice = null;
+
+  APP.savedStoryBookmark = {
+    chapterId: ch.id,
+    mode: APP.storyTheater.mode,
+    beatIdx: APP.storyTheater.beatIdx,
+  };
+  persistMasterProgressNow(false, true);
+  startStoryBeatTypewriter();
+};
+
+enterStoryParlorTheater = function(forceChapId = null, forceMode = null) {
+  const curNext = nextUnfinishedChapter();
+  if (forceChapId) {
+    let tid = forceChapId;
+    if (!isChapterUnlocked(getStoryChapter(tid))) tid = curNext.id;
+    openStoryParlorScene(tid, forceMode || "intro", 0);
+    startStoryLanternCanvasLoop();
+    return;
+  }
+  let savedId = (APP.savedStoryBookmark && APP.savedStoryBookmark.chapterId) || APP.selectedStoryIssueId || curNext.id;
+  if (!isChapterUnlocked(getStoryChapter(savedId))) savedId = curNext.id;
+  const savedCh = getStoryChapter(savedId);
+  const allLit = STORY_CHAPTERS.every(c => (APP.storyProgress.stars[c.id] || 0) > 0);
+  // If the bookmarked chapter was already beaten, automatically open the next unlit Lantern!
+  if ((APP.storyProgress.stars[savedCh.id] || 0) > 0 && !allLit) {
+    openStoryParlorScene(curNext.id, "intro", 0);
+  } else {
+    const resumeMode = forceMode || (APP.savedStoryBookmark && APP.savedStoryBookmark.chapterId === savedCh.id ? APP.savedStoryBookmark.mode : "intro");
+    const resumeBeat = (!forceMode && APP.savedStoryBookmark && APP.savedStoryBookmark.chapterId === savedCh.id) ? (APP.savedStoryBookmark.beatIdx || 0) : 0;
+    openStoryParlorScene(savedCh.id, resumeMode, resumeBeat);
+  }
+  startStoryLanternCanvasLoop();
+};
+
+const _v13OnStoryTheaterStageClick = onStoryTheaterStageClick;
+onStoryTheaterStageClick = function(ev) {
+  const prevBeat = APP.storyTheater.beatIdx;
+  const prevId = APP.storyTheater.chapterId;
+  _v13OnStoryTheaterStageClick(ev);
+  if (APP.storyTheater.beatIdx !== prevBeat || APP.storyTheater.chapterId !== prevId) {
+    APP.savedStoryBookmark = {
+      chapterId: APP.storyTheater.chapterId,
+      mode: APP.storyTheater.mode === "outro" ? "outro" : "intro",
+      beatIdx: APP.storyTheater.beatIdx || 0,
+    };
+    persistMasterProgressNow(false, true);
+  }
+};
+
+// Also flush progress on tab hide / page unload so mid-scene beats are never lost
+if (typeof window !== "undefined" && window.addEventListener) {
+  window.addEventListener("pagehide", () => { try { persistMasterProgressNow(false, false); } catch (_) {} });
+  window.addEventListener("beforeunload", () => { try { persistMasterProgressNow(false, false); } catch (_) {} });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+      try { persistMasterProgressNow(false, false); } catch (_) {}
+    }
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Save Progress & Cookie Vault Modal UI Handlers
+// ---------------------------------------------------------------------------
+function openSaveProgressModal(ev) {
+  if (ev && ev.stopPropagation) ev.stopPropagation();
+  persistMasterProgressNow(false, false);
+  cancelResetAllProgress();
+  renderSaveProgressModalState("");
+  const m = document.getElementById("save-progress-modal");
+  if (m) m.classList.remove("hidden");
+}
+
+function closeSaveProgressModal() {
+  const m = document.getElementById("save-progress-modal");
+  if (m) m.classList.add("hidden");
+}
+
+function renderSaveProgressModalState(feedbackMsg = "", isWarn = false) {
+  const pill = document.getElementById("save-cookie-status-pill");
+  if (pill) {
+    const tags = [];
+    if (_wjCookieWritable) tags.push("🍪 Cookie (365d)");
+    if (_wjPageVaultAvailable) tags.push("🔐 PageVault");
+    if (_wjLocalWritable) tags.push("📦 Local+IDB");
+    if (tags.length === 0) tags.push("⚡ Session + Save Seal");
+    pill.textContent = tags.join(" · ");
+  }
+
+  const primerDone = countPrimerCleared();
+  const sealsDone = countBrokenKbSeals();
+  const lesEl = document.getElementById("save-lessons-summary");
+  if (lesEl) {
+    lesEl.textContent = `${primerDone + sealsDone} / 22 (P ${primerDone}/8 · S ${sealsDone}/14)`;
+  }
+
+  let lit = 0, totalStars = 0;
+  for (const c of STORY_CHAPTERS) {
+    const st = APP.storyProgress?.stars?.[c.id] || 0;
+    if (st > 0) lit++;
+    totalStars += st;
+  }
+  const stEl = document.getElementById("save-story-summary");
+  if (stEl) {
+    stEl.textContent = `${lit} / 9 Lanterns · ★ ${totalStars} / 27`;
+  }
+
+  const expInp = document.getElementById("save-export-code-input");
+  if (expInp) expInp.value = encodeSaveSealCode();
+
+  const fb = document.getElementById("save-feedback-msg");
+  if (fb && feedbackMsg !== null) {
+    fb.style.color = isWarn ? "var(--crimson)" : "var(--emerald)";
+    fb.textContent = feedbackMsg;
+  }
+}
+
+function copySaveSealCode() {
+  const code = encodeSaveSealCode();
+  copyTextWithFallback(code);
+  playParlorSfx("chip");
+  renderSaveProgressModalState("✓ Copied Portable Save Code (WJS1) to clipboard!");
+}
+
+function copySaveBookmarkLink() {
+  const code = encodeSaveSealCode();
+  let base = "https://jameseldredpascoe.github.io/Wolfjack_Salon_Arena.html";
+  try {
+    if (window.location && /^https?:/i.test(window.location.href) && !window.location.href.startsWith("about:")) {
+      base = window.location.href.split("#")[0].split("?")[0];
+    }
+  } catch (_) {}
+  const url = `${base}#save=${code}`;
+  copyTextWithFallback(url);
+  playParlorSfx("chip");
+  renderSaveProgressModalState("✓ Copied bookmarkable Save Link to clipboard!");
+}
+
+function downloadSaveProgressJson() {
+  const snap = Object.assign({}, buildCompactProgressSnapshot(), { prefs: buildCompactPrefsSnapshot() });
+  const payload = {
+    app: "Wolfjack_Salon_Arena",
+    version: 14,
+    exportedAt: new Date().toISOString(),
+    playerName: APP.playerName,
+    seal: encodeSaveSealCode(snap),
+    c: snap.c, p: snap.p, l: snap.l, lm: snap.lm, lb: snap.lb,
+    s: snap.s, f: snap.f, ch: snap.ch, cm: snap.cm, cb: snap.cb,
+    k: snap.k, e: snap.e, t: snap.t, prefs: snap.prefs,
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `Wolfjack_Save_${(APP.playerName || "Player").replace(/[^A-Za-z0-9_-]/g, "_")}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  playParlorSfx("chip");
+  renderSaveProgressModalState("✓ Downloaded Wolfjack .JSON progress backup!");
+}
+
+function _applyImportedSaveSnapshot(parsed) {
+  if (!parsed) {
+    renderSaveProgressModalState("Paste a valid WJS1-... Save Code or .JSON backup first.", true);
+    return false;
+  }
+  parsed.e = Math.max(APP.saveResetEpoch || 0, Number(parsed.e) || 0);
+  parsed.t = Date.now() + 50;
+  _wjPageVaultHydrated = true;
+  _wjIdbHydrated = true;
+  applyProgressSnapshotToApp(parsed, true);
+  persistMasterProgressNow(false, true);
+  playParlorSfx("sanctuary");
+  if (APP.tab === "tutorials") enterKbTutorialsTheater();
+  else if (APP.tab === "story") enterStoryParlorTheater();
+  else renderAll();
+  renderSaveProgressModalState("✓ Progress restored and saved to browser cookies & vaults!");
+  return true;
+}
+
+function importSaveSealFromInput() {
+  const inp = document.getElementById("save-import-code-input");
+  const raw = inp ? inp.value : "";
+  const parsed = decodeSaveSealCode(raw);
+  _applyImportedSaveSnapshot(parsed);
+}
+
+function triggerSaveJsonFileUpload() {
+  const fi = document.getElementById("save-json-file-input");
+  if (fi) fi.click();
+}
+
+function handleSaveJsonFileInput(ev) {
+  const file = ev && ev.target && ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const txt = String(reader.result || "");
+    const parsed = decodeSaveSealCode(txt);
+    _applyImportedSaveSnapshot(parsed);
+    ev.target.value = "";
+  };
+  reader.readAsText(file);
+}
+
+function promptResetAllProgress() {
+  const b1 = document.getElementById("btn-reset-progress-step1");
+  const row = document.getElementById("save-reset-confirm-row");
+  if (b1) b1.classList.add("hidden");
+  if (row) row.classList.remove("hidden");
+}
+
+function cancelResetAllProgress() {
+  const b1 = document.getElementById("btn-reset-progress-step1");
+  const row = document.getElementById("save-reset-confirm-row");
+  if (b1) b1.classList.remove("hidden");
+  if (row) row.classList.add("hidden");
+}
+
+function confirmResetAllProgress() {
+  APP.saveResetEpoch = Date.now();
+  APP.saveLastTimestamp = APP.saveResetEpoch;
+  APP.tutorialProgress = { cleared: {}, practiced: {}, selectedId: "B1_follow_suit" };
+  APP.savedKbBookmark = { lessonId: "B1_follow_suit", mode: "intro", beatIdx: 0 };
+  APP.storyProgress = { stars: {}, freeRoam: false };
+  APP.selectedStoryIssueId = "ch1_koko";
+  APP.savedStoryBookmark = { chapterId: "ch1_koko", mode: "intro", beatIdx: 0 };
+  APP.kokoNb = defaultKokoNotebook();
+  _wjPageVaultHydrated = true;
+  _wjIdbHydrated = true;
+
+  try {
+    if (typeof window !== "undefined" && window.pageVault) {
+      Promise.resolve(window.pageVault.ready).then(() => {
+        try { window.pageVault.remove('wolfjack.progress'); } catch (_) {}
+      }).catch(() => {});
+    }
+  } catch (_) {}
+
+  persistMasterProgressNow(false, true);
+  cancelResetAllProgress();
+  playParlorSfx("chip");
+  if (APP.tab === "tutorials") enterKbTutorialsTheater("B1_follow_suit", "intro");
+  else if (APP.tab === "story") enterStoryParlorTheater("ch1_koko", "intro");
+  else renderAll();
+  renderSaveProgressModalState("All tutorial & story progress has been reset.");
+}
+
+// Hydrate Cookies + LocalStorage + Session/WindowName + IndexedDB + PageVault right now!
+hydrateAllSavedProgressOnBoot();
 
 // =============================================================================
 // BOOTSTRAP (ZERO UNSOLICITED NETWORK REQUESTS ON BOOT!)
